@@ -3,6 +3,7 @@ package com.sebastian.franchiseapi.controller;
 import com.sebastian.franchiseapi.model.Branch;
 import com.sebastian.franchiseapi.service.BranchService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 
@@ -21,10 +22,14 @@ public class BranchController {
 
 
     @PutMapping("/{id}/name")
-    public Mono<Branch> updateBranchName(
+    public Mono<ResponseEntity<Branch>> updateBranchName(
             @PathVariable String id,
             @RequestParam String name) {
 
-        return branchService.updateBranchName(id, name);
+        return branchService.updateBranchName(id, name)
+                .map(ResponseEntity::ok)
+                .onErrorResume(IllegalArgumentException.class,
+                        e -> Mono.just(ResponseEntity.notFound().build()));
     }
+
 }

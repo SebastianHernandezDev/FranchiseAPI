@@ -18,9 +18,13 @@ public class BranchService {
 
     public Mono<Branch> updateBranchName(String branchId, String newName) {
         return branchRepository.findById(branchId)
-                .flatMap(branch -> {
+                .switchIfEmpty(Mono.error(
+                        new IllegalArgumentException("Branch not found")
+                ))
+                .map(branch -> {
                     branch.setName(newName);
-                    return branchRepository.save(branch);
-                });
+                    return branch;
+                })
+                .flatMap(branchRepository::save);
     }
 }

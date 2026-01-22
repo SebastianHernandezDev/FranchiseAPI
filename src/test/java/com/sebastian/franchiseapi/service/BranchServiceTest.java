@@ -18,7 +18,7 @@ class BranchServiceTest {
     private BranchRepository branchRepository;
 
     @InjectMocks
-    private BranchService branchService;
+    private BranchService branchService; 
 
     @Test
     void testCreateBranch() {

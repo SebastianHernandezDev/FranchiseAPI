@@ -1,8 +1,10 @@
 spring:
   data:
     mongodb:
-      uri: mongodb://admin:123456@localhost:27017/franchiseDB?authSource=admin
-  main:
-    web-application-type: reactive
+      uri: ${SPRING_DATA_MONGODB_URI}
 server:
-  port: 8080
+  port: ${SPRING_PORT:8080}
+logging:
+  level:
+    root: INFO
+    org.springframework.data.mongodb: DEBUG

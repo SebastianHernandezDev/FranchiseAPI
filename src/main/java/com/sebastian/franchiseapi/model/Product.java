@@ -7,6 +7,8 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+
+
 @Document(collection = "products")
 public class Product {
 
@@ -14,8 +16,6 @@ public class Product {
     private String id;
 
     private String name;
-
     private int stock;
-
     private String branchId; // Relación con Branch
 }

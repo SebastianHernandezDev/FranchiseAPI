@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+
 public class ProductWithBranchDTO {
     private String productId;
     private String productName;
@@ -14,4 +15,5 @@ public class ProductWithBranchDTO {
     private String branchId;
     private String branchName;
 }
+
 

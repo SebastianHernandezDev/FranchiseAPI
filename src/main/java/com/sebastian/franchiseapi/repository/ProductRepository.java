@@ -6,6 +6,9 @@ import reactor.core.publisher.Flux;
 
 public interface ProductRepository extends ReactiveMongoRepository<Product, String> {
 
-    // Trae todos los productos por sucursal
+    // Obtener todos los productos de una sucursal
     Flux<Product> findByBranchId(String branchId);
+
+    // Obtener productos ordenados por stock descendente
+    Flux<Product> findByBranchIdOrderByStockDesc(String branchId);
 }

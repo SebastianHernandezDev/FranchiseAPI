@@ -4,14 +4,14 @@ API REST para la gestión de franquicias, sucursales y productos desarrollada co
 
 ## Descripción
 
-Este proyecto implementa una API para manejar la estructura de franquicias, donde cada franquicia contiene múltiples sucursales y cada sucursal ofrece una variedad de productos con gestión de inventario.
+Este proyecto implementa una API para manejar la estructura de franquicias, donde cada franquicia contiene múltiples sucursales y cada sucursal ofrece una variedad de productos con gestión de inventario. La aplicación utiliza **persistencia real en MongoDB Atlas** o local, configurable mediante variables de entorno y permite levantarse con **Docker y Docker Compose (IaC básico)**.
 
 ## Tecnologías
 
 - Java 21
 - Spring Boot 3.5.8
 - Spring WebFlux (Programación Reactiva)
-- MongoDB Reactive
+- MongoDB Reactive (Atlas o local)
 - Maven
 - Lombok
 - Docker
@@ -20,131 +20,130 @@ Este proyecto implementa una API para manejar la estructura de franquicias, dond
 
 - JDK 21 o superior
 - Maven 3.6 o superior
-- MongoDB 4.4 o superior
+- MongoDB 4.4 o superior (Atlas o local)
 - Docker (opcional)
 
 ## Estructura del Proyecto
 
-```
 franchise-api/
 ├── src/
-│   ├── main/
-│   │   ├── java/com/sebastian/franchiseapi/
-│   │   │   ├── controller/      # Controladores REST
-│   │   │   ├── service/         # Lógica de negocio
-│   │   │   ├── repository/      # Capa de persistencia
-│   │   │   ├── model/           # Entidades y DTOs
-│   │   │   └── FranchiseApiApplication.java
-│   │   └── resources/
-│   │       └── application.yaml
-│   └── test/                    # Tests unitarios
+│ ├── main/
+│ │ ├── java/com/sebastian/franchiseapi/
+│ │ │ ├── controller/ # Controladores REST
+│ │ │ ├── service/ # Lógica de negocio
+│ │ │ ├── repository/ # Capa de persistencia
+│ │ │ ├── model/ # Entidades y DTOs
+│ │ │ └── FranchiseApiApplication.java
+│ │ └── resources/
+│ │ └── application.yaml
+│ └── test/ # Tests unitarios
 ├── Dockerfile
+├── docker-compose.yml
 └── pom.xml
-```
+
+yaml
+Copy code
 
 ## Configuración
 
 ### Base de Datos
 
-Configurar la conexión a MongoDB en `application.yaml`:
+Configurar la conexión a MongoDB en `application.yaml` o mediante `.env` para producción/Atlas:
 
 ```yaml
 spring:
   data:
     mongodb:
-      uri: mongodb://admin:password@localhost:27017/franchiseDB?authSource=admin
-```
+      uri: ${SPRING_DATA_MONGODB_URI}
+server:
+  port: ${SPRING_PORT:8080}
+Ejemplo .env para MongoDB Atlas:
 
-### Variables de Entorno
+env
+Copy code
+SPRING_DATA_MONGODB_URI=mongodb+srv://usuario:password@franchisecluster.aqcabqb.mongodb.net/franchiseDB?retryWrites=true&w=majority
+SPRING_PORT=8080
+Variables de Entorno
+SPRING_DATA_MONGODB_URI: URI de conexión a MongoDB (Atlas o local)
 
-Puede configurarse mediante variables de entorno:
+SPRING_PORT: Puerto del servidor (por defecto: 8080)
 
-- `SPRING_DATA_MONGODB_URI`: URI de conexión a MongoDB
-- `SERVER_PORT`: Puerto del servidor (por defecto: 8080)
+Instalación
+Desarrollo Local
+Clonar el repositorio
 
-## Instalación
+Configurar la conexión a MongoDB en application.yaml o .env
 
-### Desarrollo Local
+Compilar el proyecto:
 
-1. Clonar el repositorio
-2. Configurar la conexión a MongoDB en `application.yaml`
-3. Compilar el proyecto:
-
-```bash
+bash
+Copy code
 mvn clean install
-```
+Ejecutar la aplicación:
 
-4. Ejecutar la aplicación:
-
-```bash
+bash
+Copy code
 mvn spring-boot:run
-```
+La aplicación estará disponible en http://localhost:8080
 
-La aplicación estará disponible en `http://localhost:8080`
+Docker
+Construir la imagen:
 
-### Docker
-
-1. Construir la imagen:
-
-```bash
+bash
+Copy code
 docker build -t franchise-api .
-```
+Ejecutar el contenedor:
 
-2. Ejecutar el contenedor:
-
-```bash
+bash
+Copy code
 docker run -p 8080:8080 \
-  -e SPRING_DATA_MONGODB_URI=mongodb://host.docker.internal:27017/franchiseDB \
+  -e SPRING_DATA_MONGODB_URI=mongodb+srv://usuario:password@franchisecluster.aqcabqb.mongodb.net/franchiseDB?retryWrites=true&w=majority \
   franchise-api
-```
+Modelo de Datos
+Franchise (Franquicia)
+id: Identificador único
 
-## Modelo de Datos
+name: Nombre de la franquicia
 
-### Franchise (Franquicia)
-- `id`: Identificador único
-- `name`: Nombre de la franquicia
+Branch (Sucursal)
+id: Identificador único
 
-### Branch (Sucursal)
-- `id`: Identificador único
-- `name`: Nombre de la sucursal
-- `franchiseId`: Referencia a la franquicia
+name: Nombre de la sucursal
 
-### Product (Producto)
-- `id`: Identificador único
-- `name`: Nombre del producto
-- `stock`: Cantidad en inventario
-- `branchId`: Referencia a la sucursal
+franchiseId: Referencia a la franquicia
 
-## Endpoints
+Product (Producto)
+id: Identificador único
 
-### Franquicias
+name: Nombre del producto
 
-#### Crear franquicia
-```
+stock: Cantidad en inventario
+
+branchId: Referencia a la sucursal
+
+Endpoints
+Franquicias
+Crear franquicia
+bash
+Copy code
 POST /franchises
 Content-Type: application/json
 
 {
   "name": "McDonalds"
 }
-```
-
-#### Actualizar nombre de franquicia
-```
+Actualizar nombre de franquicia
+bash
+Copy code
 PUT /franchises/{id}/name?name=NuevoNombre
-```
-
-#### Obtener productos con mayor stock por sucursal
-```
+Obtener productos con mayor stock por sucursal
+bash
+Copy code
 GET /franchises/{id}/top-products-by-branch
-```
-
-Retorna una lista de productos con mayor stock de cada sucursal perteneciente a la franquicia.
-
-### Sucursales
-
-#### Crear sucursal
-```
+Sucursales
+Crear sucursal
+bash
+Copy code
 POST /branches
 Content-Type: application/json
 
@@ -152,17 +151,14 @@ Content-Type: application/json
   "name": "Sucursal Norte",
   "franchiseId": "franchise-id"
 }
-```
-
-#### Actualizar nombre de sucursal
-```
+Actualizar nombre de sucursal
+bash
+Copy code
 PUT /branches/{id}/name?name=NuevoNombre
-```
-
-### Productos
-
-#### Crear producto
-```
+Productos
+Crear producto
+bash
+Copy code
 POST /products
 Content-Type: application/json
 
@@ -171,45 +167,34 @@ Content-Type: application/json
   "stock": 50,
   "branchId": "branch-id"
 }
-```
-
-#### Obtener producto por ID
-```
+Obtener producto por ID
+bash
+Copy code
 GET /products/{id}
-```
-
-#### Obtener productos por sucursal
-```
+Obtener productos por sucursal
+bash
+Copy code
 GET /products/branch/{branchId}
-```
-
-#### Obtener producto con mayor stock por sucursal
-```
+Obtener producto con mayor stock por sucursal
+bash
+Copy code
 GET /products/branch/{branchId}/top
-```
-
-#### Actualizar stock de producto
-```
+Actualizar stock de producto
+bash
+Copy code
 PUT /products/{id}/stock?stock=100
-```
-
-#### Actualizar nombre de producto
-```
+Actualizar nombre de producto
+bash
+Copy code
 PUT /products/{id}/name?name=NuevoNombre
-```
-
-#### Eliminar producto
-```
+Eliminar producto
+bash
+Copy code
 DELETE /products/{id}
-```
-
-## Respuestas
-
-### ProductWithBranchDTO
-
-Estructura retornada por el endpoint de productos con mayor stock por sucursal:
-
-```json
+Respuestas
+ProductWithBranchDTO
+json
+Copy code
 [
   {
     "productId": "product-123",
@@ -219,33 +204,27 @@ Estructura retornada por el endpoint de productos con mayor stock por sucursal:
     "branchName": "Sucursal Norte"
   }
 ]
-```
-
-## Testing
-
+Testing
 Ejecutar todos los tests:
 
-```bash
+bash
+Copy code
 mvn test
-```
+Incluye tests unitarios para todas las capas de servicio utilizando JUnit 5, Mockito y StepVerifier para testing reactivo.
 
-El proyecto incluye tests unitarios para todas las capas de servicio utilizando JUnit 5, Mockito y StepVerifier para testing reactivo.
+Programación Reactiva
+Todos los endpoints retornan Mono<T> para operaciones con un resultado
 
-## Programación Reactiva
+Retornan Flux<T> para operaciones con múltiples resultados
 
-La aplicación utiliza Spring WebFlux para programación reactiva no bloqueante:
+Utiliza operadores reactivos como flatMap, sort, filter para transformaciones de datos
 
-- Todos los endpoints retornan `Mono<T>` para operaciones con un resultado
-- Retornan `Flux<T>` para operaciones con múltiples resultados
-- Utiliza operadores reactivos como `flatMap`, `sort`, `filter` para transformaciones de datos
+Despliegue
+Docker Compose
+Ejemplo para levantar API y MongoDB local:
 
-## Despliegue
-
-### Docker Compose
-
-Ejemplo de configuración para despliegue con Docker Compose:
-
-```yaml
+yaml
+Copy code
 version: '3.8'
 services:
   api:
@@ -264,29 +243,37 @@ services:
     environment:
       - MONGO_INITDB_ROOT_USERNAME=admin
       - MONGO_INITDB_ROOT_PASSWORD=password
-```
+IaC (Infrastructure as Code)
+Este proyecto utiliza IaC básico:
 
-## Arquitectura
+Dockerfile: define la imagen de la API
 
-La aplicación sigue una arquitectura en capas:
+docker-compose.yml: define servicios y dependencias (MongoDB + API)
 
-- **Controller**: Maneja las peticiones HTTP y valida la entrada
-- **Service**: Contiene la lógica de negocio
-- **Repository**: Abstrae el acceso a datos mediante ReactiveMongoRepository
-- **Model**: Define las entidades de dominio y DTOs
+.env: variables de entorno para separar credenciales y configuraciones
 
-## Consideraciones
+Permite levantar la aplicación y la base de datos de forma reproducible, versionando la infraestructura junto con el código.
 
-- La aplicación está configurada para ejecutarse en modo reactivo
-- MongoDB debe estar configurado con autenticación habilitada
-- Los IDs se generan automáticamente por MongoDB
-- Las relaciones entre entidades se manejan mediante referencias (IDs)
+Arquitectura
+Controller: Maneja las peticiones HTTP y valida la entrada
 
-## Licencia
+Service: Contiene la lógica de negocio
 
+Repository: Acceso a datos mediante ReactiveMongoRepository
+
+Model: Define las entidades de dominio y DTOs
+
+Consideraciones
+La aplicación está configurada para ejecutarse en modo reactivo
+
+MongoDB debe estar configurado con autenticación habilitada (Atlas o local)
+
+Los IDs se generan automáticamente por MongoDB
+
+Relaciones entre entidades se manejan mediante referencias (IDs)
+
+Licencia
 Este proyecto es una prueba técnica y no tiene licencia específica.
 
-## Autor
-
+Autor
 Sebastian Hernandez
-

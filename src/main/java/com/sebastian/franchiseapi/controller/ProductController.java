@@ -4,6 +4,7 @@ import com.sebastian.franchiseapi.model.Product;
 import com.sebastian.franchiseapi.model.ProductWithBranchDTO;
 import com.sebastian.franchiseapi.service.ProductService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -15,53 +16,79 @@ public class ProductController {
 
     private final ProductService productService;
 
+    // Crear producto
     @PostMapping
-    public Mono<Product> createProduct(@RequestBody Product product) {
-        return productService.createProduct(product);
+    public Mono<ResponseEntity<Product>> createProduct(@RequestBody Product product) {
+        return productService.createProduct(product)
+                .map(ResponseEntity::ok);
     }
 
+    //Obtener producto por id
     @GetMapping("/{id}")
-    public Mono<Product> getProduct(@PathVariable String id) {
-        return productService.getProduct(id);
+    public Mono<ResponseEntity<Product>> getProduct(@PathVariable String id) {
+        return productService.getProduct(id)
+                .map(ResponseEntity::ok)
+                .onErrorResume(IllegalArgumentException.class,
+                        e -> Mono.just(ResponseEntity.notFound().build()));
     }
 
-    // 3. Obtener todos los productos por sucursal
+    //Obtener productos por sucursal
     @GetMapping("/branch/{branchId}")
     public Flux<Product> getProductsByBranch(@PathVariable String branchId) {
         return productService.getProductsByBranch(branchId);
     }
 
-    // 4. Producto con mayor stock por sucursal
+    //Producto con mayor stock por sucursal
     @GetMapping("/branch/{branchId}/top")
-    public Mono<Product> getTopProductByBranch(@PathVariable String branchId) {
-        return productService.getTopProductByBranch(branchId);
+    public Mono<ResponseEntity<Product>> getTopProductByBranch(@PathVariable String branchId) {
+        return productService.getTopProductByBranch(branchId)
+                .map(ResponseEntity::ok)
+                .onErrorResume(IllegalArgumentException.class,
+                        e -> Mono.just(ResponseEntity.notFound().build()));
     }
 
-    // 5. Eliminar producto
+    //Eliminar producto
     @DeleteMapping("/{id}")
-    public Mono<Void> deleteProduct(@PathVariable String id) {
-        return productService.deleteProduct(id);
+    public Mono<ResponseEntity<Void>> deleteProduct(@PathVariable String id) {
+        return productService.deleteProduct(id)
+                .map(deleted -> {
+                    if (deleted) {
+                        return ResponseEntity.noContent().build();
+                    }
+                    return ResponseEntity.notFound().build();
+                });
     }
 
-    // Requisito #6: Modificar stock de un producto
+
+    // 6. Actualizar stock
     @PutMapping("/{id}/stock")
-    public Mono<Product> updateProductStock(
+    public Mono<ResponseEntity<Product>> updateProductStock(
             @PathVariable String id,
             @RequestParam int stock) {
-        return productService.updateProductStock(id, stock);
+
+        return productService.updateProductStock(id, stock)
+                .map(ResponseEntity::ok)
+                .onErrorResume(IllegalArgumentException.class,
+                        e -> Mono.just(ResponseEntity.notFound().build()));
     }
 
-    // Bonus: Actualizar nombre del producto
+    // 7. Actualizar nombre
     @PutMapping("/{id}/name")
-    public Mono<Product> updateProductName(
+    public Mono<ResponseEntity<Product>> updateProductName(
             @PathVariable String id,
             @RequestParam String name) {
-        return productService.updateProductName(id, name);
+
+        return productService.updateProductName(id, name)
+                .map(ResponseEntity::ok)
+                .onErrorResume(IllegalArgumentException.class,
+                        e -> Mono.just(ResponseEntity.notFound().build()));
     }
 
-    // Requisito #7: Productos con mayor stock por sucursal para una franquicia
+    // 8. Productos con mayor stock por sucursal para una franquicia
     @GetMapping("/franchise/{franchiseId}/top-by-branch")
-    public Flux<ProductWithBranchDTO> getTopProductsByBranchForFranchise(@PathVariable String franchiseId) {
+    public Flux<ProductWithBranchDTO> getTopProductsByBranchForFranchise(
+            @PathVariable String franchiseId) {
+
         return productService.getTopProductsByBranchForFranchise(franchiseId);
     }
 }

@@ -5,6 +5,7 @@ import com.sebastian.franchiseapi.model.ProductWithBranchDTO;
 import com.sebastian.franchiseapi.service.FranchiseService;
 import com.sebastian.franchiseapi.service.ProductService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -25,11 +26,14 @@ public class FranchiseController {
 
 
     @PutMapping("/{id}/name")
-    public Mono<Franchise> updateFranchiseName(
+    public Mono<ResponseEntity<Franchise>> updateFranchiseName(
             @PathVariable String id,
             @RequestParam String name) {
 
-        return franchiseService.updateFranchiseName(id, name);
+        return franchiseService.updateFranchiseName(id, name)
+                .map(ResponseEntity::ok)
+                .onErrorResume(IllegalArgumentException.class,
+                        e -> Mono.just(ResponseEntity.notFound().build()));
     }
 
     // Requisito #7: Productos con mayor stock por sucursal para una franquicia
